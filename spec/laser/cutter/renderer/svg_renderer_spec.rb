@@ -70,6 +70,14 @@ RSpec.describe Laser::Cutter::Renderer::SvgRenderer do
       expect([xs.min, ys.min, width - xs.max, height - ys.max]).to all(be_within(0.002).of(0.125))
     end
 
+    context 'when it starts at the bottom' do
+      let(:settings) { super().merge(slope: 50, front_height: 0, kerf: 0) }
+
+      it 'describes a front height of zero, and no kerf' do
+        expect(svg).to match(/<desc>.*front_height: 0, slope: 50,.*kerf: 0,/m)
+      end
+    end
+
     it 'describes the slope' do
       expect(svg).to match(/<desc>.*depth: 5\.0, front_height: 1, slope: 45, thickness/m)
     end

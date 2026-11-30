@@ -28,6 +28,27 @@ module Laser
           expect(pages(settings)).to eq(1)
         end
 
+        # Zero is a setting like any other: no kerf, or a slope that starts at the bottom.
+        context 'with a setting of zero' do
+          let(:settings) { super().merge(kerf: 0, slope: 50, front_height: 0) }
+
+          it 'prints the kerf and the front height' do
+            expect(renderer.fields).to include(kerf: 0, front_height: 0, slope: 50)
+          end
+
+          it 'keeps the order of the settings' do
+            expect(renderer.fields.keys.first(6)).to eq(%i[units width height depth front_height slope])
+          end
+
+          it 'is as tall as the lines it prints' do
+            expect(renderer.enclosure.h).to be_within(1e-9).of(55 + (14 * 8.2) + 4)
+          end
+
+          it 'fits on the page of the box' do
+            expect(pages(settings)).to eq(1)
+          end
+        end
+
         context 'with a page size' do
           let(:settings) { super().merge(page_size: 'A3', page_layout: 'landscape') }
 

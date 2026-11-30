@@ -28,7 +28,7 @@ module Laser
         option :kerf, aliases: ['-k'], desc: 'Kerf, the width of the cut (default: 0.0024in)'
         # No default here: one would override the lid a saved configuration asks for.
         option :lid, values: %w[full back plain], aliases: ['-L'],
-                     desc: 'Lid: notched on every side, into the back wall only, or on no side (default: full)'
+                     desc: 'Lid: notched on every side, into the back wall only (not with --slope), or on no side (default: full)'
         option :units, default: 'in', values: %w[in mm], aliases: ['-u'], desc: 'Units every dimension is in'
 
         option :file, aliases: ['-o'], desc: 'File to write (required)'
