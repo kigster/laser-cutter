@@ -167,6 +167,11 @@ RSpec.describe 'laser-cutter', type: :aruba do
         end
       end
 
+      it 'says in the help which lid a slope cannot take' do
+        run_command_and_stop('laser-cutter generate --help')
+        expect(last_command_started.stdout.gsub(/\s+/, ' ')).to include('into the back wall only (not with --slope)')
+      end
+
       it 'explains --slope and --front-height in the help' do
         run_command_and_stop('laser-cutter generate --help')
         expect(last_command_started).to have_output(/--slope.*--front-height/m)
