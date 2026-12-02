@@ -8,6 +8,7 @@ gemspec
 group 'development', 'test' do
   gem 'aruba', '>= 3.0'
   gem 'coverage-badge'
+  gem 'irb' # yard's legacy parser loads irb/notifier, no longer a default gem
   gem 'rake'
   gem 'rspec'
   gem 'rspec-its'
