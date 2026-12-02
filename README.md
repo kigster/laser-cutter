@@ -16,6 +16,8 @@ One of the design goals of this project is to provide a highly extensible platfo
 
 `laser-cutter` supports many flexible command line options that allow setting dimensions, stroke width, page size, layout, margins, padding (spacing between the boxes), and many more.
 
+Version 3.0 adds a [sloped front](#a-sloped-front): a seven-panel enclosure whose front leans back, to hold a screen or a control panel.
+
 ## Dependencies
 
 The gem depends primarily on [Prawn](http://prawnpdf.org) – a fantastic PDF generation library. SVG output uses [Victor](https://github.com/DannyBen/victor), and the command line is built on [dry-cli](https://dry-cli.tools/). It needs Ruby 4.0 or newer.
@@ -107,6 +109,12 @@ A lid edge without notches reaches the outside of the wall under it, and that wa
 ### A sloped front
 
 `--slope` draws a console: a box whose front leans back, the kind that holds a display tilted towards the reader. `--front-height` is where the slope begins.
+
+![An assembled sloped box, 5 in wide, 3 in deep and 4 in tall, with a 2.1 in front and a 45 degree slope](docs/images/box-sloped-3d.avif)
+
+Assembled: 5 in wide, 3 in deep, 4 in tall at the back, with a 2.1 in front and the tilted panel at 45°. Mount a display or a control panel on the tilted panel, and it faces the reader.
+
+The panels to cut:
 
 ```bash
 laser-cutter generate -b 4x3x5/0.125 --slope 45 --front-height 1 -o console.pdf
