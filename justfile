@@ -1,12 +1,13 @@
-set shell := ["bash", "-c"]
+set shell  := ["bash", "-c"]
 
-version := `gawk -F'"' '/VERSION/ { printf "%s", $2 }' lib/laser/cutter/version.rb`
-rbenv   := 'eval "$(rbenv init - bash 2>/dev/null || true)"; bundle exec '
-repo    := 'git@github.com:kigster/laser-cutter.git'
-
-gem_name := 'laser-cutter'
-gem_file := 'pkg/' + gem_name + '-' + version + '.gem'
-gem_url  := 'https://rubygems.org/gems/' + gem_name
+version    := `gawk -F'"' '/VERSION/ { printf "%s", $2 }' lib/laser/cutter/version.rb`
+rbenv_init := 'eval "$(rbenv init - bash 2>/dev/null || true)"'
+rbenv      := rbenv_init + ' && bundle exec'
+rbenv_exec := rbenv_init + ' && rbenv exec'
+repo       := 'git@github.com:kigster/laser-cutter.git'
+gem_name   := 'laser-cutter'
+gem_file   := 'pkg/' + gem_name + '-' + version + '.gem'
+gem_url    := 'https://rubygems.org/gems/' + gem_name
 
 [no-exit-message]
 recipes:
@@ -64,6 +65,21 @@ doc:
 # Builds the gem for distribution
 build:
     {{ rbenv }} rake build
+
+# Write CHANGELOG.md from the GitHub releases
+changelog:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    {{ rbenv_init }}
+    hash -r
+    if ! command -v github_changelog_generator >/dev/null 2>&1; then
+      {{ rbenv }} gem install github_changelog_generator -N >/dev/null
+    fi
+    if [[ -z ${CHANGELOG_GITHUB_TOKEN:-} ]]; then
+      echo "ERROR: CHANGELOG_GITHUB_TOKEN is not set" >&2
+      exit 1
+    fi
+    {{ rbenv_exec }} github_changelog_generator -u kigster -p laser-cutter -t "$CHANGELOG_GITHUB_TOKEN"
 
 # `gem push` rather than `rake release`: release also tags and pushes git,
 # which `just release` does separately, and it gives no way to pass a 2FA code.
