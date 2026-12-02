@@ -26,3 +26,5 @@ mkmf.log
 /coverage
 !docs/coverage/
 /doc
+.plans/**/*.tmp
+/log

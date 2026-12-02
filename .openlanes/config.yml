@@ -1,0 +1,106 @@
+project: laser-cutter
+starts: research
+frontend:
+jobs:
+adapter:
+redis_url:
+redis_outage_hours:
+ci_pending_hours:
+redis_backoff:
+  initial:
+  cap:
+  jitter:
+desired_codebase_quality: high
+merge:
+  by: human
+  max_rejections:
+commands: {}
+application:
+  name: laser-cutter
+  description:
+  current_phase:
+  commands:
+    setup:
+    before_start:
+    start: []
+    stop: []
+    after_stop:
+    backend_tests:
+    frontend_tests:
+    other_tests:
+    ci_tests:
+app:
+plans:
+  aging_since:
+questions:
+  model:
+coverage:
+events:
+  enabled: false
+  dir:
+ci:
+  provider:
+  config:
+stack:
+  language:
+  frameworks:
+  front_end:
+  persistence:
+  caching:
+  logins:
+  deployment:
+  domain:
+  from:
+  to:
+architecture_decisions:
+  version: 1
+  detail: low
+  current:
+    layout: library
+    languages:
+    - ruby
+    task_runners:
+    - just
+    - rake
+    secrets:
+    - sopsy
+    env_loading:
+    - direnv
+    ci:
+    - github_actions
+    deployment:
+    - gem
+    testing:
+    - rspec
+  target:
+    layout: library
+    languages:
+    - ruby
+    task_runners:
+    - just
+    - rake
+    secrets:
+    - sopsy
+    env_loading:
+    - direnv
+    ci:
+    - github_actions
+    deployment:
+    - gem
+    testing:
+    - rspec
+review:
+  adapters:
+refactor:
+  threshold:
+  lock_hours:
+sizing:
+chime:
+budget:
+  plan_usd:
+agents:
+slack:
+  channel:
+  workspace:
+  operators:
+  poll_seconds:
