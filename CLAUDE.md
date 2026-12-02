@@ -17,11 +17,13 @@ just test                     # rspec (progress format, random order)
 just test spec/laser/cutter/edge_spec.rb:42   # one file or example
 just test-docs                # rspec --format documentation
 just ci                       # lint + test-coverage
-just doc                      # YARD docs
+just doc                      # YARD docs into doc/ (rake doc)
 ```
 
 - `bundle exec rspec`, `bundle exec rubocop` and `bundle exec rake` (default task `spec`) also work.
 - Every rspec run rewrites `docs/badges/coverage_badge.svg` through the SimpleCov `at_exit` hook in `spec/spec_helper.rb`. That file shows up in `git status` after any test run.
+- `rake doc` builds the YARD site into `doc/` and copies `docs/images` and `docs/badges` beside it, so the README's images resolve. `.github/workflows/pages.yml` runs it on every push to master and deploys `doc/` to GitHub Pages.
+- Every class, module, constant and method carries YARD docs, private ones included, with `@param` and `@return` tags: `bundle exec yard stats --list-undoc --private --protected` reports 100%. Keep it there.
 - `spec_helper.rb` fails the run under 95% line coverage. The Aruba suite in `spec/laser/cutter/cli_spec.rb` counts towards it.
 
 ## Architecture
@@ -77,11 +79,7 @@ Geometry is unitless, in the config's units. Conversion to PDF points happens on
 
 - `just build` is an empty recipe, so `just publish` builds nothing. `rake build` is the real build.
 
-- The `Rakefile` YARD title is copied from another project, and it references a `CHANGELOG.md` that does not exist.
-
 - The gemspec lists `tty-*` and `pastel` directly, though only dry-cli-ui uses them.
-
-- `Box` still carries the comment "badly needs refactoring and tests".
 
 ## Conventions
 
