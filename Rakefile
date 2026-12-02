@@ -29,13 +29,16 @@ end
 task build: :permissions
 
 YARD::Rake::YardocTask.new(:doc) do |t|
-  t.files = %w[lib/**/*.rb - README.md LICENSE.txt CHANGELOG.md]
-  t.options.unshift("--title", '"dry-cli-ui: runtime terminal UI for dry-cli commands"')
-  t.after = -> { exec("open doc/index.html") } if RUBY_PLATFORM =~ /darwin/
-
-  require "fileutils"
-  FileUtils.mkdir_p("doc/docs/badges")
-  FileUtils.cp("docs/badges/coverage_badge.svg", "doc/docs/badges")
+  t.files = %w[lib/**/*.rb - README.md CONTRIBUTING.md LICENSE.txt]
+  t.options = %w[--title laser-cutter --readme README.md --markup markdown --output-dir doc]
+  # The README shows the images and the coverage badge under docs/, so the
+  # site needs them at the same relative path.
+  t.after = lambda do
+    require "fileutils"
+    FileUtils.mkdir_p("doc/docs")
+    FileUtils.cp_r(%w[docs/images docs/badges], "doc/docs")
+    system("open", "doc/index.html") if RUBY_PLATFORM.include?("darwin") && !ENV["CI"]
+  end
 end
 
 RSpec::Core::RakeTask.new(:spec)
