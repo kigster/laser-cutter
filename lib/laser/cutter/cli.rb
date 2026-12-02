@@ -10,10 +10,10 @@ module Laser
       PROGRAM = 'laser-cutter'
 
       # Help and boxes are never wider than this, however wide the terminal is.
-      HELP_WIDTH = 90
+      HELP_WIDTH = 100
 
       # Columns assumed when there is no terminal, or it reports none.
-      DEFAULT_COLUMNS = 80
+      DEFAULT_COLUMNS = 90
 
       # `COLUMNS` wins over the console, as it does for dry-cli-help, so a test can pin the width.
       #
@@ -36,9 +36,13 @@ module Laser
       end
 
       Dry::CLI::Help.configure do
+        pastel = Pastel.new
+
         title "laser-cutter #{Laser::Cutter::VERSION}"
         description 'Draws the notched panels of a box, ready to cut on a laser cutter, as a PDF or an SVG.'
-        epilogue 'Documentation: https://github.com/kigster/laser-cutter'
+        epilogue "Source Code ━━━━━━━━▶ #{pastel.cyan.underline('https://github.com/kigster/laser-cutter')}\n\n" \
+                 "API Documentation ━━▶ #{pastel.cyan.underline('https://kigster.github.io/laser-cutter/')}\n\n" \
+                 "Make An Enclosure ━━▶ #{pastel.cyan.underline('https://makeabox.io/')}"
 
         width CLI.help_width
         exit_code_without_arguments 0
@@ -48,6 +52,7 @@ module Laser
           usage :yellow
           example :yellow
           option :green
+          title :bold, :yellow, :underline
           example_comment :bright_black
         end
       end

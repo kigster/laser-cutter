@@ -20,18 +20,18 @@ module Laser
         # Options that describe the run rather than the box, kept out of a saved configuration.
         RUN_ONLY = %i[verbose read write open format args].freeze
 
-        option :box, aliases: ['-b'], desc: 'WxHxD/T[/N]: width, height, depth, thickness and optional notch, in one'
+        option :box, aliases: ['-b'], desc: 'WxHxD/T[/N]: width, height, depth, thickness and optional notch, in one expression'
         option :width, aliases: ['-w'], desc: 'Internal width of the box'
         option :height, aliases: ['-H'], desc: 'Internal height of the box'
         option :depth, aliases: ['-d'], desc: 'Internal depth of the box'
         option :thickness, aliases: ['-t'], desc: 'Thickness of the material'
-        option :slope, desc: 'Slope the front back at this angle above horizontal, in degrees; needs --front-height'
-        option :front_height, desc: 'Internal height at the front of a sloped box, where the slope begins'
+        option :slope, aliases: ['-S'], desc: 'When provided, changes the shape of the enclosure from a parallilepiped to one with a side sloped, for mounting an LCD or any other screen. This options defines the angle above horizontal (0º), in degrees. This option requires --front-height'
+        option :front_height, aliases: ['-F'], desc: 'Used with --slope: internal height at the front of a sloped box, where the slope begins. Please refer to images in the README, or 3D projections on https://makeabox.io'
+        option :lid, values: %w[full back plain], aliases: ['-L'],
+                     desc: 'Lid: notched on every side, into the back wall only (not with --slope), or on no side (default: full)'
         option :notch, aliases: ['-n'], desc: 'Notch length, a guide only (default: three times the thickness)'
         option :kerf, aliases: ['-k'], desc: 'Kerf, the width of the cut (default: 0.0024in)'
         # No default here: one would override the lid a saved configuration asks for.
-        option :lid, values: %w[full back plain], aliases: ['-L'],
-                     desc: 'Lid: notched on every side, into the back wall only (not with --slope), or on no side (default: full)'
         option :units, default: 'in', values: %w[in mm], aliases: ['-u'], desc: 'Units every dimension is in'
 
         option :file, aliases: ['-o'], desc: 'File to write (required)'
@@ -47,8 +47,8 @@ module Laser
         option :inside_box, type: :boolean, default: false, aliases: ['-B'],
                             desc: 'Also draw the box without kerf, in red, to check the kerf'
         option :open, type: :boolean, default: false, aliases: ['-O'], desc: 'Open the file once it is written'
-        option :write, aliases: ['-W'], desc: "Save the configuration to a file, or to STDOUT with '-'"
-        option :read, aliases: ['-R'], desc: "Read the configuration from a file, or from STDIN with '-'"
+        option :write, aliases: ['-W'], desc: "Save the configuration to a file or to STDOUT with '-'"
+        option :read, aliases: ['-R'], desc: "Read the configuration from a file or from STDIN with '-'"
 
         example [
           '-b 3x2x2/0.125 -o box.pdf # a box in inches',

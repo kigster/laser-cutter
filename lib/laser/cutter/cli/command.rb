@@ -16,6 +16,22 @@ module Laser
         # @return [void]
         def self.inherited(subclass)
           super
+
+          # Add --verbose flag to the command, but at the very end of the class definition.
+          trace = TracePoint.new(:end) do |tp|
+            # skip nested classes closing inside the body
+            next unless tp.self == subclass
+
+            # disable the trace point
+            trace.disable
+
+            # add the verbose option to the subclass as the last option
+            subclass.class_exec { finalize!(subclass) }
+          end
+          trace.enable(target_thread: Thread.current)
+        end
+
+        def self.finalize!(subclass)
           subclass.option :verbose, type: :boolean, default: false, aliases: ['-v'],
                                     desc: 'Print the configuration, and the full backtrace on failure'
         end
