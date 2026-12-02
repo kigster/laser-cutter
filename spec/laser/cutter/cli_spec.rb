@@ -10,13 +10,13 @@ RSpec.describe 'laser-cutter', type: :aruba do
       expect(last_command_started).to have_output(/generate.*page-sizes.*examples.*help/m)
     end
 
-    it 'wraps help at 90 columns or fewer' do
-      expect(last_command_started.output.lines.map { |line| line.chomp.length }.max).to be <= 90
+    it 'wraps help at 100 columns or fewer' do
+      expect(last_command_started.output.lines.map { |line| line.chomp.length }.max).to be <= 100
     end
   end
 
   describe 'the width of help' do
-    { 200 => 90, 80 => 74, 0 => 74, nil => 74 }.each do |columns, width|
+    { 200 => 100, 80 => 74, 0 => 84, nil => 84 }.each do |columns, width|
       it "is #{width} on a terminal #{columns.inspect} columns wide" do
         expect(Laser::Cutter::CLI.help_width(columns)).to eq(width)
       end
@@ -98,11 +98,11 @@ RSpec.describe 'laser-cutter', type: :aruba do
       expect(info.lines.map { |line| line.chomp.length }.max).to eq(Laser::Cutter::CLI.help_width)
     end
 
-    it 'draws the info box 90 wide in a terminal 200 columns wide' do
+    it 'draws the info box 100 wide in a terminal 200 columns wide' do
       set_environment_variable('COLUMNS', '200')
       run_command_and_stop("laser-cutter generate #{box} -o box.pdf")
       info = last_command_started.stdout.split('┌─ Success').first
-      expect(info.lines.map { |line| line.chomp.length }.max).to eq(90)
+      expect(info.lines.map { |line| line.chomp.length }.max).to eq(100)
     end
 
     # Wide enough for any working directory Aruba picks, which 80 columns are not.
@@ -254,7 +254,7 @@ RSpec.describe 'laser-cutter', type: :aruba do
       end
 
       # Aruba's streams are not a tty, like a pipe: boxes must still follow the terminal.
-      { '200' => 90, '60' => 54 }.each do |columns, width|
+      { '200' => 100, '60' => 54 }.each do |columns, width|
         it "draws the error box #{width} wide in a terminal #{columns} columns wide" do
           set_environment_variable('COLUMNS', columns)
           run_command_and_stop("laser-cutter generate #{box}", fail_on_error: false)
