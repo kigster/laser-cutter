@@ -4,6 +4,10 @@
 
 `laser-cutter` is a ruby library for generating PDF designs for boxes of custom dimensions that suit your project, that can be cut from wood or acrylic using a laser-cutter. The sides of the box snap together using alternating notches, that are deliberately layed out in a symmetric form.
 
+![An assembled box, 5 in wide, 3 in deep and 4 in tall, its six panels joined by notches](docs/images/box-3d.avif)
+
+A box 5 in wide, 3 in deep and 4 in tall, assembled from the six panels `laser-cutter` draws.
+
 To use `laser-cutter` you need to have a recent version of ruby interpreter, install it as a gem, and use command line to generate PDFs.
 
 [Make-A-Box](http://makeabox.io) is a online web application that uses `laser-cutter` library and provides a straight-forward user interface for generating PDF designs without the need to install the gem or use command line.
