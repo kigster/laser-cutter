@@ -1,6 +1,6 @@
 [![Gem Version](https://badge.fury.io/rb/laser-cutter.svg)](http://badge.fury.io/rb/laser-cutter) ![coverage](docs/badges/coverage_badge.svg) [![documentation](https://assets.readthedocs.org/static/projects/badges/passing-flat.svg)](https://kigster.github.io/laser-cutter/)
 
-## LaserCutter and Make-A-Box.io
+## LaserCutter (and the free website [makeabox.io](https://makeabox.io) powered by it)
 
 `laser-cutter` is a ruby library for generating PDF designs for boxes of custom dimensions that suit your project, that can be cut from wood or acrylic using a laser-cutter. The sides of the box snap together using alternating notches, that are deliberately layed out in a symmetric form.
 
