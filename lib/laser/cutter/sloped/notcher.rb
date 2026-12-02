@@ -39,6 +39,10 @@ module Laser
 
         private
 
+        # @param from [Geometry::Point]
+        # @param to [Geometry::Point]
+        # @param center_out [Boolean] whether the center notch is a tab
+        # @return [Notching::AngledEdge] the run, notched outwards to its right, without kerf
         def edge(from, to, center_out)
           Notching::AngledEdge.new(from, to, outward: :right, notch_width: @notch_width, thickness: thickness,
                                              kerf: 0.0, center_out: center_out)

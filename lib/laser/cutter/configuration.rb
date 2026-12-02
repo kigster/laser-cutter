@@ -2,23 +2,38 @@
 
 module Laser
   module Cutter
+    # The settings of one box, as the renderers take them: a Hash with
+    # Symbol keys, read as methods (config.width). It expands the
+    # --box WxHxD/T[/N] shorthand, casts numeric Strings to Floats, and fills
+    # in the kerf, margin, padding and stroke for the units, and a notch of
+    # three times the thickness.
     class Configuration < Hashie::Mash
       include ::Hashie::Extensions::Mash::SymbolizeKeys
 
+      # The --box shorthand: WxHxD/T, or WxHxD/T/N with a notch.
       SIZE_REGEXP = %r{[\d.]+x[\d.]+x[\d.]+/[\d.]+(/[\d.]+)?}
 
       # Distances, in the units of the box: cast to floats, and converted with the units.
       FLOATS   = %i(width height depth front_height thickness notch margin padding stroke kerf).freeze
       # Angles, in degrees: cast to floats, and left alone when the units change.
       ANGLES   = %i(slope).freeze
+      # Settings that must not be zero.
       NON_ZERO = %i(width height depth thickness stroke).freeze
+      # Settings that must be given.
       REQUIRED = %i(width height depth thickness notch file).freeze
 
       @mutex = Mutex.new
 
       class << self
+        # @!attribute [rw] mutex
+        #   @return [Mutex] guards the computing of {.defaults}
+        # @!attribute [rw] defaults
+        #   @return [Hashie::Mash] the defaults, with the distances for :in and :mm
         attr_accessor :mutex, :defaults
 
+        # Computes the defaults once.
+        #
+        # @return [Hashie::Mash] a copy of the defaults
         def compute_defaults!
           mutex.synchronize do
             if defined?(@defaults)
@@ -29,6 +44,8 @@ module Laser
           end.dup
         end
 
+        # @return [Hashie::Mash] the defaults, with the distances for inches
+        #   and the same converted to millimetres
         def compute_metric_units!
           defaults = Hashie::Mash.new({
                                         units:       :in,
@@ -50,6 +67,8 @@ module Laser
 
       compute_defaults!
 
+      # @param options [Hash] the settings, by String or Symbol key; nil
+      #   values, a blank lid and units it does not know are dropped
       def initialize(options = {})
         ::Hashie::Extensions::SymbolizeKeys.symbolize_keys!(options)
 
@@ -76,6 +95,12 @@ module Laser
         self[:notch] = (self[:thickness] * 3.0).round(5) if self[:thickness] && self[:notch].nil?
       end
 
+      # Checks that the settings make a box.
+      #
+      # @return [void]
+      # @raise [MissingOption] when a required setting is missing
+      # @raise [ZeroValueNotAllowed] when a setting that must not be zero is
+      # @raise [InvalidOption] for a lid it does not know, or a slope that does not make a box
       def validate!
         missing = []
         REQUIRED.each { |k| missing << k if self[k].nil? }
@@ -92,6 +117,10 @@ module Laser
         Sloped::Request.validate!(self)
       end
 
+      # Converts every distance to other units, and leaves angles alone.
+      #
+      # @param new_units [String, Symbol] "in" or "mm"
+      # @return [Symbol, nil] the new units, or nil when nothing changed
       def change_units(new_units)
         new_units = new_units.to_sym
         return if new_units == units.to_sym

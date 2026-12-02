@@ -3,9 +3,11 @@
 module Laser
   module Cutter
     module CLI
+      # The examples command: prints worked examples of every command.
       class Examples < Command
         desc 'Show detailed usage examples'
 
+        # The examples it prints.
         TEXT = <<~EXAMPLES
           1. A box in inches, with the kerf set to 0.008", opened once it is written:
 
@@ -38,6 +40,7 @@ module Laser
                laser-cutter generate -b 3x2x2/0.125 --lid back -o box.pdf
         EXAMPLES
 
+        # @return [void]
         def call(**)
           out.puts TEXT
         end

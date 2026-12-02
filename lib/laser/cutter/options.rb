@@ -130,6 +130,9 @@ module Laser
 
         private
 
+        # @param attributes [#to_h] the options, by name
+        # @return [void]
+        # @raise [MissingOption] when a dimension in {REQUIRED} is blank
         def require_dimensions!(attributes)
           given = attributes.to_h.transform_keys(&:to_sym)
           missing = REQUIRED.select { |name| Types.blank?(given[name]) }
@@ -139,6 +142,9 @@ module Laser
         end
 
         # Says which option was refused, and what it may be when that is a short list.
+        #
+        # @param error [Dry::Struct::Error]
+        # @return [String] the message for an {InvalidOption}
         def explain(error)
           cause = error.cause
           return error.message.sub(/\A\[.*?\] /, '') unless cause.respond_to?(:key) && cause.respond_to?(:value)
@@ -150,6 +156,7 @@ module Laser
 
         # The words an attribute may be, found under whatever wraps its type.
         #
+        # @param type [Dry::Types::Type]
         # @return [Array<String>, nil] nil when the attribute is not one of a list
         def choices_of(type)
           return type.values if type.respond_to?(:values)

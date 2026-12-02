@@ -56,6 +56,8 @@ module Laser
 
         # The bottom left corner of the back, the X in the picture: clear of
         # the left wall and the bottom, and of the metadata block.
+        #
+        # @return [Array(Float, Float)] its x and y
         def origin
           clear = @padding + @sizes['left'][0] + (3 * @thickness)
           [[clear, @metadata.x + (2 * @thickness) + @padding].max, [clear, @metadata.y + (2 * @thickness) + @padding].max]
@@ -63,6 +65,11 @@ module Laser
 
         # The panels above the back. A strip reaches a thickness towards the
         # panel it is notched into; the plain edges in between reach nowhere.
+        #
+        # @param x [Float] the left of the column
+        # @param y [Float] the top of the back
+        # @return [Hash{String => Placement}] the top strip, when there is one,
+        #   the tilted panel, and the front strip, when there is one
         def column(x, y)
           placed = {}
           if @sizes['top']
@@ -76,6 +83,11 @@ module Laser
           placed
         end
 
+        # @param name [String] the panel
+        # @param x [Float]
+        # @param y [Float]
+        # @param flips [Hash] flip_x and flip_y, for {Placement}
+        # @return [Placement] the panel with its bottom left corner at x, y
         def place(name, x, y, **flips)
           Placement.new(Geometry::Point[x, y], size: @sizes[name], **flips)
         end

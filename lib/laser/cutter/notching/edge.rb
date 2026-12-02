@@ -3,6 +3,7 @@
 module Laser
   module Cutter
     module Notching
+      # The fewest notches a side gets, however short it is.
       MINIMUM_NOTCHES_PER_SIDE = 3
       # Decimal places kept of length / notch width before counting notches.
       RATIO_DIGITS = 6
@@ -13,11 +14,37 @@ module Laser
         # Both ends of an edge: 1 for p1, 2 for p2.
         ENDS = [1, 2].freeze
 
+        # @!attribute [rw] outside
+        #   @return [Geometry::Line] the outside line of the side, moved by half the kerf
+        # @!attribute [rw] inside
+        #   @return [Geometry::Line] the inside line of the side, moved by half the kerf
+        # @!attribute [rw] notch_width
+        #   @return [Float] the requested width at first, then the real one
+        # @!attribute [rw] thickness
+        #   @return [Float] the thickness of the material
+        # @!attribute [rw] kerf
+        #   @return [Float] the width the laser burns away
+        # @!attribute [rw] center_out
+        #   @return [Boolean] whether the center notch is a tab
+        # @!attribute [rw] corners
+        #   @return [Boolean, nil] whether the side draws corner boxes
+        # @!attribute [rw] adjust_corners
+        #   @return [Boolean, nil] whether corner boxes are widened by the kerf
+        # @!attribute [rw] notch_count
+        #   @return [Integer] the number of notches, odd and at least {MINIMUM_NOTCHES_PER_SIDE}
+        # @!attribute [rw] v1
+        #   @return [Vector] the unit direction from the inside line to the outside line at p1
+        # @!attribute [rw] v2
+        #   @return [Vector] the unit direction from the inside line to the outside line at p2
         attr_accessor :outside, :inside, :notch_width, :thickness, :kerf, :center_out, :corners, :adjust_corners, :notch_count, :v1, :v2
 
         # @return [Array<Integer>] the ends that get a corner box when +corners+ is set: 1 for p1, 2 for p2
         attr_accessor :corner_ends
 
+        # @param outside [Geometry::Line] the outside line of the side
+        # @param inside [Geometry::Line] the inside line, parallel to it
+        # @param options [Hash] :notch_width, :thickness, :kerf, :center_out,
+        #   :corners, :corner_ends and :adjust_corners
         def initialize(outside, inside, options = {})
           self.outside = outside.clone
           self.inside = inside.clone
@@ -41,6 +68,9 @@ module Laser
           calculate_notch_width!
         end
 
+        # Moves both lines outwards by half the kerf.
+        #
+        # @return [void]
         def adjust_for_kerf!
           return unless kerf?
 
@@ -48,6 +78,8 @@ module Laser
           self.outside = move_line_for_kerf(outside)
         end
 
+        # @param line [Geometry::Line]
+        # @return [Geometry::Line] the line moved outwards by half the kerf
         def move_line_for_kerf(line)
           k = kerf / 2.0
           p1 = line.p1.plus(v1 * k)
@@ -55,6 +87,7 @@ module Laser
           Geometry::Line.new(p1, p2).relocate!
         end
 
+        # @return [Boolean] whether there is any kerf
         def kerf?
           kerf > 0.0
         end
@@ -67,20 +100,27 @@ module Laser
           corners ? corner_ends.include?(end_index) : false
         end
 
-        # face_setting determines if we want that face to have center notch
-        # facing out (for a hole, etc).  This works well when we have odd number
-        # of notches, but
+        # Whether the first notch is a tab, given whether the center one is.
+        # With an odd count the two agree when the count is 1 more than a
+        # multiple of 4.
+        #
+        # @param face_setting [Boolean] whether the center notch is a tab
+        # @return [Boolean]
         def add_across_line?(face_setting)
           notch_count % 4 == 1 ? face_setting : !face_setting
         end
 
-        # True if the first notch should be a tab (sticking out), or false if it's a hole.
+        # @return [Boolean] true when the first notch is a tab, false when it is a hole
         def first_notch_out?
           add_across_line?(center_out)
         end
 
         private
 
+        # Sets {#notch_count} to an odd number of notches near the requested
+        # width, and {#notch_width} to the width that fits them exactly.
+        #
+        # @return [void]
         def calculate_notch_width!
           length = kerf? ? inside.length - kerf : inside.length
           # Rounded before #ceil: when the notch divides the side exactly,

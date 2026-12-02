@@ -6,6 +6,7 @@ module Laser
       # A configuration saved as JSON. The path '-' stands for STDIN when
       # reading, and for the command's own output when writing.
       class ConfigFile
+        # The path that stands for STDIN or the command's output.
         STDIO = '-'
 
         # @param path [String]
@@ -23,6 +24,7 @@ module Laser
 
         # @param settings [Hash]
         # @param out [IO] where '-' writes to
+        # @return [void]
         # @raise [Error] when the file cannot be written
         def write(settings, out)
           json = JSON.pretty_generate(settings)

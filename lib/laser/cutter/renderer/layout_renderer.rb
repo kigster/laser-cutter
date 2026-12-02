@@ -6,8 +6,10 @@ module Laser
       # Writes the PDF: the box, its metadata block, and the unkerfed outline
       # when asked for.
       class LayoutRenderer < Base
+        # The color of the box drawn without kerf, under config.debug.
         UNKERFED_COLOR = 'DD2211'
 
+        # @param config [Configuration]
         def initialize(config)
           self.config = config
           super
@@ -31,6 +33,11 @@ module Laser
           pdf.render
         end
 
+        # The page size that fits the box.
+        #
+        # @param box_renderer [BoxRenderer]
+        # @param margin [Float] in PDF points
+        # @return [Array(Float, Float)] the width and height, in PDF points
         def calculate_image_boundary(box_renderer, margin)
           box_renderer.enclosure.to_a[1].map do |c|
             c.send(units) + (2 * margin)
@@ -39,11 +46,14 @@ module Laser
 
         private
 
+        # @return [MetaRenderer, nil] nil unless config.metadata is set
         def meta_renderer
           @meta_renderer ||= MetaRenderer.new(config) if config.metadata
         end
 
         # The box, then the same box without kerf when config.debug is set.
+        #
+        # @return [Array<BoxRenderer>]
         def box_renderers
           @box_renderers ||= begin
             configs = [config]

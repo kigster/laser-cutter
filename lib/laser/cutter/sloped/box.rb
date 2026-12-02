@@ -2,6 +2,8 @@
 
 module Laser
   module Cutter
+    # The box whose front slopes back, with seven panels: its side view,
+    # its panels, their notches and their layout on the page.
     module Sloped
       # A box whose front slopes back, drawn as seven panels. It answers what
       # the renderers ask of a Box: the lines to cut, the rectangle that
@@ -66,15 +68,19 @@ module Laser
 
         private
 
+        # @return [Float] the kerf, 0 when none is set
         def kerf = (@config[:kerf] || 0.0).to_f
 
+        # @return [Symbol] :full or :plain
         def lid = (@config[:lid] || LIDS.first).to_sym
 
+        # @return [Panels] the seven panels, notched, each in its own frame
         def panels
           notcher = Notcher.new(notch_width: @config[:notch] || (3 * profile.thickness), thickness: profile.thickness)
           Panels.new(profile: profile, width: @config[:width], notcher: notcher, lid: lid)
         end
 
+        # @return [Layout] where each panel goes on the page
         def layout
           Layout.new(sizes: panels.sizes, thickness: profile.thickness, padding: @config[:padding] || 0.0, metadata: metadata)
         end

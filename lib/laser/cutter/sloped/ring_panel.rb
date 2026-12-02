@@ -53,32 +53,49 @@ module Laser
 
         private
 
+        # @return [Float] the thickness of the material
         def thickness = @notcher.thickness
 
+        # @param x [Float]
+        # @param y [Float]
+        # @return [Geometry::Point]
         def point(x, y) = Geometry::Point[x, y]
 
+        # @return [Array<Geometry::Point>] the near edge, left to right; none when it is plain
         def near_edge
           @near.nil? ? [] : @notcher.path(point(0, 0), point(@width, 0), center_out: @near)
         end
 
+        # @return [Array<Geometry::Point>] the far edge, right to left; none when it is plain
         def far_edge
           @far.nil? ? [] : @notcher.path(point(@width, @length), point(0, @length), center_out: @far)
         end
 
         # Up the right end: the notches, then the stretch that covers the wall.
+        #
+        # @return [Array<Geometry::Point>]
         def right_end
           notched(point(@width, 0), point(@width, @joint)) + covering(@width + thickness, @joint, @length)
         end
 
         # Down the left end, the same two stretches the other way round.
+        #
+        # @return [Array<Geometry::Point>]
         def left_end
           covering(-thickness, @length, @joint) + notched(point(0, @joint), point(0, 0))
         end
 
+        # @param from [Geometry::Point]
+        # @param to [Geometry::Point]
+        # @return [Array<Geometry::Point>] the end notched into the side wall; none when the joint has no length
         def notched(from, to)
           @joint.positive? ? @notcher.path(from, to, center_out: true) : []
         end
 
+        # @param x [Float] one thickness out from the end
+        # @param from [Float] where the stretch starts along y
+        # @param to [Float] where it ends
+        # @return [Array<Geometry::Point>] the stretch that covers the edge of the side wall; none when the joint runs the whole length
         def covering(x, from, to)
           @joint < @length ? [point(x, from), point(x, to)] : []
         end
@@ -87,6 +104,9 @@ module Laser
         # arrives, round the outer corner, and back along the edge that leaves.
         # The outline then passes the inner corner twice, and Loop drops the
         # spikes that leaves wherever a tab runs into the square.
+        #
+        # @param index [Integer] 0 to 3, counter-clockwise from the near left corner
+        # @return [Array<Geometry::Point>] none when the panel does not carry that corner
         def corner(index)
           return [] unless @corners.include?(index < 2 ? :near : :far)
 

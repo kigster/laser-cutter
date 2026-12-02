@@ -3,6 +3,8 @@
 module Laser
   module Cutter
     module Notching
+      # Draws the notched path of one {Edge}: a zigzag between its inside and
+      # outside lines, plus the corner boxes at the ends the edge names.
       class PathGenerator
         extend ::Forwardable
 
@@ -10,11 +12,11 @@ module Laser
           def_delegator :@edge, method_name, method_name
         end
 
+        # @!attribute [rw] edge
+        #   @return [Edge] the side to draw
         attr_accessor :edge
 
-        # This class generates lines that zigzag between two lines: the outside line, and the
-        # inside line of a single edge. Edge class encapsulates both of them with additional
-        # properties.
+        # @param edge [Edge] the side to draw, with both its lines
         def initialize(edge)
           @edge = edge
         end
@@ -25,6 +27,8 @@ module Laser
         #
         # We always want to create a symmetric path that has a notch in the middle
         # (for center_out = true) or dip in the middle (center_out = false)
+        #
+        # @return [Array<Geometry::Line>] the corner boxes, then the zigzag
         def generate
           lines = []
           lines << corner_box_sides if corners
@@ -47,6 +51,11 @@ module Laser
           create_lines(vertices)
         end
 
+        # Moves the last vertex along the edge by the kerf.
+        #
+        # @param vertices [Array<Geometry::Point>] the path so far, changed in place
+        # @param direction [Integer] -1 backwards, 1 forwards
+        # @return [void]
         def adjust_for_kerf(vertices, direction)
           return unless kerf?
 
@@ -55,6 +64,8 @@ module Laser
           vertices << point
         end
 
+        # @return [Array<Geometry::Line>] the sides of the corner boxes, with
+        #   their kerf strips when the corners are adjusted
         def corner_box_sides
           ends = Edge::ENDS.select { |end_index| edge.corner_at?(end_index) }
 
@@ -85,6 +96,11 @@ module Laser
           Geometry::Rect[moved, Geometry::Point[*coords]].sides << Geometry::Line[moved, inside.clone]
         end
 
+        # Half the kerf, along one axis, outwards at one end of the edge.
+        #
+        # @param index [Integer] 1 for p1, 2 for p2
+        # @param dim_shift [Integer] 0 for along the edge, 1 for across it
+        # @return [Vector]
         def shift_vector(index, dim_shift = 0)
           shift = []
           shift[(d_index_across + dim_shift) % 2] = 0
@@ -92,45 +108,58 @@ module Laser
           Vector.[](*shift)
         end
 
+        # @return [Geometry::Point] where the zigzag starts: p1 of the inside line
         def starting_point
           edge.inside.p1.clone # start
         end
 
-        # 0 = X, 1 = Y
+        # @return [Integer] the axis the edge runs along: 0 for x, 1 for y
         def d_index_along
           edge.inside.p1.x == edge.inside.p2.x ? 1 : 0
         end
 
+        # @return [Integer] the axis across the edge: 0 for x, 1 for y
         def d_index_across
           (d_index_along + 1) % 2
         end
 
+        # @return [Integer] 1 when the edge runs towards greater coordinates, -1 otherwise
         def direction_along
           edge.inside.p1.coords.[](d_index_along) < edge.inside.p2.coords.[](d_index_along) ? 1 : -1
         end
 
+        # @return [Integer] 1 when the outside line lies at greater coordinates, -1 otherwise
         def direction_across
           edge.inside.p1.coords.[](d_index_across) < edge.outside.p1.coords.[](d_index_across) ? 1 : -1
         end
 
         private
 
+        # @param end_index [Integer] 1 for p1, 2 for p2
+        # @return [Geometry::Point] that end of the inside line
         def inside_point(end_index)
           edge.inside.public_send(:"p#{end_index}")
         end
 
+        # @param end_index [Integer] 1 for p1, 2 for p2
+        # @return [Geometry::Point] that end of the outside line
         def outside_point(end_index)
           edge.outside.public_send(:"p#{end_index}")
         end
 
         # A corner box next to a hole is widened by the kerf, so the hole starts that much later.
+        #
+        # @param end_index [Integer] 1 for p1, 2 for p2
+        # @return [Boolean] whether to move that end of the zigzag
         def adjust_end?(end_index)
           adjust_corners && !first_notch_out? && edge.corner_at?(end_index)
         end
 
         # This method has the bulk of the logic: we create the list of path deltas
-        # to be applied when we walk the edge next.
-        # @param [Object] shift
+        # to be applied when we walk the edge next. Tabs grow by the kerf and
+        # holes shrink by it, except the first and last.
+        #
+        # @return [Array<Shift>]
         def define_shifts
           along_iter = create_iterator_along
           across_iter = create_iterator_across
@@ -163,15 +192,20 @@ module Laser
         # As we draw notches, shifts define the 'delta' – movement from one point
         # to the next.  This method defines three types of movements we'll be doing:
         # one alongside the edge, and two across (towards the box and outward from the box)
+        #
+        # @return [InfiniteIterator] of the one step along the edge
         def create_iterator_along
           InfiniteIterator.new([Shift.new(notch_width, direction_along, d_index_along)])
         end
 
+        # @return [InfiniteIterator] of the steps out and back across the edge
         def create_iterator_across
           InfiniteIterator.new([Shift.new(thickness, direction_across, d_index_across),
                                 Shift.new(thickness, -direction_across, d_index_across)])
         end
 
+        # @param vertices [Array<Geometry::Point>]
+        # @return [Array<Geometry::Line>] a line between each vertex and the next
         def create_lines(vertices)
           lines = []
           vertices.each_with_index do |v, i|
