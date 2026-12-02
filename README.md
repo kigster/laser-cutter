@@ -1,4 +1,4 @@
-[![Gem Version](https://badge.fury.io/rb/laser-cutter.svg)](http://badge.fury.io/rb/laser-cutter) ![coverage](docs/badges/coverage_badge.svg)
+[![Gem Version](https://badge.fury.io/rb/laser-cutter.svg)](http://badge.fury.io/rb/laser-cutter) ![coverage](docs/badges/coverage_badge.svg) [![documentation](https://assets.readthedocs.org/static/projects/badges/passing-flat.svg)](https://kigster.github.io/laser-cutter/)
 
 ## LaserCutter and Make-A-Box.io
 
@@ -48,8 +48,10 @@ $ gem install laser-cutter
 
 ## Usage
 
+The gem installs two executables that run the same program: `laser-cutter`, and its shortcut `lc`. The examples below use `lc`.
+
 ```text
-laser-cutter COMMAND [OPTIONS]
+lc COMMAND [OPTIONS]
 
   generate, g    Draw the panels of a box into a PDF or an SVG file
   page-sizes     List every page size, with its dimensions
@@ -59,22 +61,35 @@ laser-cutter COMMAND [OPTIONS]
   completion     Print a bash or zsh completion script
 ```
 
-`laser-cutter help generate` lists every option. The common ones:
+`lc help generate` lists every option:
 
-| Option                 | Meaning                                                        |
-| :--------------------- | :------------------------------------------------------------- |
-| `-b`, `--box`          | `WxHxD/T[/N]`: width, height, depth, thickness, optional notch |
-| `-w`, `-H`, `-d`, `-t` | Width, height, depth and thickness, one at a time              |
-| `-n`, `--notch`        | Notch length, a guide only                                     |
-| `-k`, `--kerf`         | Kerf, the width of the cut                                     |
-| `-L`, `--lid`          | `full` (default), `back` or `plain`, see below                 |
-| `--slope`              | Angle of a sloped front, in degrees, see below                 |
-| `--front-height`       | Height of the front of a sloped box, required with `--slope`   |
-| `-u`, `--units`        | `in` (default) or `mm`                                         |
-| `-o`, `--file`         | File to write, required                                        |
-| `-f`, `--format`       | `pdf` (default) or `svg`, in either case                       |
-| `-B`, `--inside-box`   | Also draw the box without kerf, in red                         |
-| `-W`, `-R`             | Save the configuration to a file, or read it from one          |
+| Option                    | Meaning                                                                                                                 | Default       |
+| :------------------------ | :---------------------------------------------------------------------------------------------------------------------- | :------------ |
+| `-b`, `--box`             | `WxHxD/T[/N]`: width, height, depth, thickness and optional notch, in one expression                                    |               |
+| `-w`, `--width`           | Internal width of the box                                                                                               |               |
+| `-H`, `--height`          | Internal height of the box                                                                                              |               |
+| `-d`, `--depth`           | Internal depth of the box                                                                                               |               |
+| `-t`, `--thickness`       | Thickness of the material                                                                                               |               |
+| `-S`, `--slope`           | Angle of a sloped panel above horizontal, in degrees, for mounting a screen. Requires `--front-height`, see below       |               |
+| `-F`, `--front-height`    | Internal height at the front of a sloped box, where the slope begins                                                    |               |
+| `-L`, `--lid`             | `full` (notched on every side), `back` (into the back wall only, not with `--slope`) or `plain` (no notches), see below | `full`        |
+| `-n`, `--notch`           | Notch length, a guide only                                                                                              | 3 × thickness |
+| `-k`, `--kerf`            | Kerf, the width of the cut                                                                                              | `0.0024in`    |
+| `-u`, `--units`           | Units every dimension is in: `in` or `mm`                                                                               | `in`          |
+| `-o`, `--file`            | File to write                                                                                                           | required      |
+| `-f`, `--format`          | `pdf` or `svg`, in either case                                                                                          | `pdf`         |
+| `-m`, `--margin`          | Margin from the edge of the page                                                                                        |               |
+| `-p`, `--padding`         | Space between the panels                                                                                                |               |
+| `-s`, `--stroke`          | Stroke width of the lines                                                                                               |               |
+| `-i`, `--page-size`       | Page size, such as `LETTER` or `A3`; PDF only                                                                           | fit the box   |
+| `-l`, `--page-layout`     | `portrait` or `landscape`; PDF only                                                                                     | `portrait`    |
+| `-M`, `--[no-]metadata`   | Print the settings of the box on the page                                                                               | `true`        |
+| `-B`, `--[no-]inside-box` | Also draw the box without kerf, in red, to check the kerf                                                               | `false`       |
+| `-O`, `--[no-]open`       | Open the file once it is written                                                                                        | `false`       |
+| `-W`, `--write`           | Save the configuration to a file, or to STDOUT with `-`                                                                 |               |
+| `-R`, `--read`            | Read the configuration from a file, or from STDIN with `-`                                                              |               |
+| `-v`, `--[no-]verbose`    | Print the configuration, and the full backtrace on failure                                                              | `false`       |
+| `-h`, `--help`            | Show help                                                                                                               |               |
 
 Height is `-H`, because `-h` prints help.
 
@@ -83,13 +98,15 @@ Height is `-H`, because `-h` prints help.
 A box in inches, with the kerf set to 0.008", opened once it is written:
 
 ```bash
-laser-cutter generate -b 3x2x2/0.125 -k 0.008 -O -o box.pdf
+lc generate -b 3x2x2/0.125 -k 0.008 -O -o box.pdf
 ```
+
+`g` is short for `generate`, and the rest of the examples use it.
 
 A box with a lid that lifts off:
 
 ```bash
-laser-cutter generate -b 3x2x2/0.125 --lid plain -o box.pdf
+lc g -b 3x2x2/0.125 --lid plain -o box.pdf
 ```
 
 ### The lid
@@ -106,7 +123,7 @@ The lid is the top panel. `--lid` sets how it joins the walls:
 | :------------------------------------------------------ | :--------------------------------------------------------------------- | :-------------------------------------------------------- |
 | ![A box with a full lid](docs/images/box-lid-full.avif) | ![A box with a lid notched at the back](docs/images/box-lid-back.avif) | ![A box with a plain lid](docs/images/box-lid-plain.avif) |
 
-Each is `laser-cutter generate -b 3x2x2/0.125 --lid …`. The lid is the panel at the bottom of the page, the back wall the one at the top.
+Each is `lc g -b 3x2x2/0.125 --lid …`. The lid is the panel at the bottom of the page, the back wall the one at the top.
 
 A lid edge without notches reaches the outside of the wall under it, and that wall ends at the internal height. So a `plain` lid is `W + 2T` by `D + 2T` and lies on top of the box, and the space inside is still `W` by `H` by `D`.
 
@@ -121,7 +138,7 @@ Assembled: 5 in wide, 3 in deep, 4 in tall at the back, with a 2.1 in front and 
 The panels to cut:
 
 ```bash
-laser-cutter generate -b 4x3x5/0.125 --slope 45 --front-height 1 -o console.pdf
+lc g -b 4x3x5/0.125 --slope 45 --front-height 1 -o console.pdf
 ```
 
 ![A box whose front slopes back at 45 degrees](docs/images/box-sloped.avif)
@@ -149,27 +166,27 @@ Seen from the side, with `H` the height at the back and `D` the depth:
 The same box as an SVG:
 
 ```bash
-laser-cutter generate -b 3x2x2/0.125 -f svg -o box.svg
+lc g -b 3x2x2/0.125 -f svg -o box.svg
 ```
 
 A box in millimeters on a landscape A3 page, with a 0.5mm stroke:
 
 ```bash
-laser-cutter generate -u mm -w 70 -H 20 -d 50 -t 4.3 -n 5 -i A3 -l landscape -s 0.5 -o box.pdf
+lc g -u mm -w 70 -H 20 -d 50 -t 4.3 -n 5 -i A3 -l landscape -s 0.5 -o box.pdf
 ```
 
 Every page size, in millimeters:
 
 ```bash
-laser-cutter page-sizes -u mm
+lc page-sizes -u mm
 ```
 
 Save the settings of a box, and use them again:
 
 ```bash
-laser-cutter generate -b 1.1x2.5x1.5/0.125/0.125 -p 0.1 -o box.pdf -W box-settings.json
-laser-cutter generate -o box.pdf -R box-settings.json
-cat box-settings.json | laser-cutter generate -o box.pdf -R -
+lc g -b 1.1x2.5x1.5/0.125/0.125 -p 0.1 -o box.pdf -W box-settings.json
+lc g -o box.pdf -R box-settings.json
+cat box-settings.json | lc g -o box.pdf -R -
 ```
 
 ### More boxes
@@ -177,7 +194,7 @@ cat box-settings.json | laser-cutter generate -o box.pdf -R -
 A shallow box in millimeters, glued shut:
 
 ```bash
-laser-cutter generate -u mm -w 70 -H 20 -d 50 -t 4.3 -n 5 -f svg -o box.svg
+lc g -u mm -w 70 -H 20 -d 50 -t 4.3 -n 5 -f svg -o box.svg
 ```
 
 ![A 70 by 20 by 50 millimeter box](docs/images/box-metric.avif)
@@ -185,7 +202,7 @@ laser-cutter generate -u mm -w 70 -H 20 -d 50 -t 4.3 -n 5 -f svg -o box.svg
 A tray with a lid that lifts off, from 3mm material with wide notches:
 
 ```bash
-laser-cutter generate -u mm -w 120 -H 25 -d 80 -t 3 -n 12 --lid plain -f svg -o tray.svg
+lc g -u mm -w 120 -H 25 -d 80 -t 3 -n 12 --lid plain -f svg -o tray.svg
 ```
 
 ![A 120 by 25 by 80 millimeter tray with a plain lid](docs/images/box-tray.avif)
@@ -197,8 +214,8 @@ No special folding option is needed for notch-joined storage boxes: cut the sepa
 For a 3" square footprint and 3" height, or a 9" square footprint and 4" height, using 1/8" material:
 
 ```bash
-laser-cutter generate -u in -b 3x3x3/0.125 --lid plain -o storage-small.pdf
-laser-cutter generate -u in -b 9x4x9/0.125 --lid plain -o storage-large.pdf
+lc g -u in -b 3x3x3/0.125 --lid plain -o storage-small.pdf
+lc g -u in -b 9x4x9/0.125 --lid plain -o storage-large.pdf
 ```
 
 The shorthand is **width × height × depth**, and dimensions describe the inside space. To nest one assembled box inside another, allow clearance for the smaller box's outside dimensions, including the material thickness; sizes are not adjusted for nesting automatically.
@@ -385,7 +402,7 @@ And laser-cutter:
 
 ```bash
 gem install laser-cutter
-laser-cutter generate -b 1x1.5x2/0.125/0.125 -O -o box.pdf
+lc g -b 1x1.5x2/0.125/0.125 -O -o box.pdf
 ```
 
 ![LaserCutter Comparison](docs/images/comparison.jpg).
