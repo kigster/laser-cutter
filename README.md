@@ -211,6 +211,8 @@ magick -density 96 -background white box.svg -flatten box.avif
 
 ## Using it from Ruby
 
+The API documentation is at [kigster.github.io/laser-cutter](https://kigster.github.io/laser-cutter/), built from the YARD comments with `rake doc`.
+
 A Ruby program draws a box in its own process; nothing runs the command line. It needs three things:
 
 | Call                            | What it does                                      |
