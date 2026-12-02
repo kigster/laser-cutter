@@ -2,6 +2,8 @@
 
 module Laser
   module Cutter
+    # Lays out the notches along the sides of a panel, and draws them as
+    # lines.
     module Notching
       # Notches along a side at any angle: the sloped side of a wall under a
       # tilted panel.
@@ -48,6 +50,11 @@ module Laser
 
         # The outside and inside lines of a side of the given length, laid
         # along the local x axis, the way Box pairs a face with its bounds.
+        #
+        # @param length [Float] the length of the side
+        # @param thickness [Float] the thickness of the material
+        # @param sign [Integer] 1 when the material lies to the left, -1 to the right
+        # @return [Array(Geometry::Line, Geometry::Line)] the outside line, then the inside line
         def local_lines(length, thickness, sign)
           offset = sign * thickness
           outside = Geometry::Line.new(Geometry::Point[-thickness, offset], Geometry::Point[length + thickness, offset])

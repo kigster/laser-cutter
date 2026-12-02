@@ -3,9 +3,12 @@
 module Laser
   module Cutter
     module CLI
+      # The generate command: draws a box into a PDF or an SVG, with a
+      # progress bar, and saves or reads its settings as JSON.
       class Generate < Command
         desc 'Draw the panels of a box into a PDF or an SVG file'
 
+        # The first line of the opening box.
         BANNER = "Laser-Cutter (ruby gem) Version #{Laser::Cutter::VERSION}, © 2015-2026 Konstantin Gredeskoul".freeze
 
         # Columns a box spends on its borders and padding.
@@ -55,6 +58,11 @@ module Laser
           '-u mm -w 70 -H 20 -d 50 -t 4.3 -o box.pdf'
         ]
 
+        # @param format [String] "pdf" or "svg"
+        # @param verbose [Boolean] whether to print the configuration first
+        # @param options [Hash] the other options, by name
+        # @return [void]
+        # @raise [MissingOption, InvalidOption, Error] when the settings do not make a box
         def call(format:, verbose:, **options)
           config = configuration(options)
           ui.debug('Configuration:', JSON.pretty_generate(config.to_hash)) if verbose
@@ -75,11 +83,18 @@ module Laser
 
         # A box wraps in the middle of a word, which would break a path nobody
         # could then copy, so this one widens to fit a path longer than it.
+        #
+        # @param format [String]
+        # @param path [String] the full path of the file written
+        # @return [void]
         def report(format, path)
           ui.success("Generated #{format.upcase} file:", path, width: [CLI.help_width, path.length + BOX_CHROME].max)
         end
 
         # What was read from a file, overridden by what the command line gave.
+        #
+        # @param options [Hash] the options of the command
+        # @return [Configuration]
         def configuration(options)
           given = options.except(*RUN_ONLY).compact
           saved = options[:read] ? ConfigFile.new(options[:read]).read : {}
@@ -88,12 +103,18 @@ module Laser
         end
 
         # One line per dimension, aligned, in the units of the box, then the lid.
+        #
+        # @param config [Configuration]
+        # @return [String]
         def dimensions(config)
           rows = (DIMENSIONS.map { |name| [name, "#{config[name]} #{config.units}"] } + slope(config)) << [:lid, config.lid]
           rows.map { |name, value| "#{"#{name.capitalize}:".ljust(11)} #{value}" }.join("\n")
         end
 
         # The two lines a sloped box adds: the height of its front, and the angle.
+        #
+        # @param config [Configuration]
+        # @return [Array<Array(Symbol, String)>] none for a box without a slope
         def slope(config)
           return [] unless config.slope
 

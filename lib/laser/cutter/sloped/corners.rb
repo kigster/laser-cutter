@@ -46,6 +46,9 @@ module Laser
 
         # Whether a panel with its middle notches out, as wide as the box and
         # with ends of the given length, begins with a tab on either edge.
+        #
+        # @param end_length [Float] the length of the panel's ends
+        # @return [Boolean]
         def carries?(end_length)
           [@width, end_length].any? { |length| @notcher.tab_first?(length, center_out: true) }
         end

@@ -2,6 +2,8 @@
 
 module Laser
   module Cutter
+    # Draws a box into a document: a PDF through Prawn, or an SVG through
+    # Victor. {Renderer.for} picks the renderer for a format.
     module Renderer
       # The renderer that writes each output format.
       FORMATS = {

@@ -3,16 +3,23 @@
 module Laser
   module Cutter
     module Renderer
+      # Draws the block of settings at the bottom left of a PDF, under a
+      # banner that names the gem.
       class MetaRenderer < Laser::Cutter::Renderer::Base
+        # The settings printed, in order, when they are set.
         META_KEYS = %i(units width height depth front_height slope thickness notch lid kerf stroke padding margin page_size page_layout).freeze
 
         # The block, in points: its width, the height of the banner above the
         # settings, the height of one line of them, and the space under the last.
         WIDTH = 140
+        # @see WIDTH
         BANNER_HEIGHT = 55
+        # @see WIDTH
         LINE_HEIGHT = 8.2
+        # @see WIDTH
         FOOTER_HEIGHT = 4
 
+        # @param config [Configuration]
         def initialize(config = {})
           self.config = config
           height = BANNER_HEIGHT + (fields.size * LINE_HEIGHT) + FOOTER_HEIGHT
@@ -30,6 +37,8 @@ module Laser
           META_KEYS.select { |key| metadata[key] }.to_h { |key| [key, metadata[key]] }
         end
 
+        # @param pdf [Prawn::Document]
+        # @return [void]
         def render(pdf = nil)
           banner = <<-EOF
 

@@ -18,10 +18,12 @@ require "dry/struct"
 require "tty-screen"
 require "zeitwerk"
 
+# The namespace of the laser-cutter gem.
 module Laser
   # Draws the notched panels of a box. A Ruby program needs {Options},
   # {Cutter.render} and {Cutter.write}; the command line is one caller of many.
   module Cutter
+    # The base class of every error the gem raises.
     class Error < StandardError; end
 
     class << self

@@ -106,6 +106,9 @@ module Laser
 
         attr_reader :slope
 
+        # @return [void]
+        # @raise [InvalidOption] when a length or the slope is out of range, or
+        #   the front is not below the back
         def validate!
           { depth: depth, height: height, thickness: thickness }.each do |name, value|
             raise InvalidOption, "#{name} must be above zero, got #{value}" unless value.positive?
@@ -117,6 +120,11 @@ module Laser
           raise InvalidOption, "front height (#{front_height}) must be below the height (#{height})"
         end
 
+        # Sets the depth of the top strip and the length of the slope.
+        #
+        # @return [void]
+        # @raise [InvalidOption] when the slope needs more depth than the box
+        #   has, or leaves no tilted panel
         def compute_lengths!
           run = (height - front_height) / Math.tan(angle)
           if run > depth + Geometry::Tuple::PRECISION
@@ -136,6 +144,9 @@ module Laser
         # A slope too short for both cuts leaves none of the panel. Between two
         # strips that is when the front strip, Hf + t / cos(slope), reaches the
         # height, so a lower front always helps and a different slope may not.
+        #
+        # @return [void]
+        # @raise [InvalidOption] when the tilted panel would have no length
         def refuse_no_tilted_panel!
           return if tilted_length > Geometry::Tuple::PRECISION
 
@@ -145,12 +156,19 @@ module Laser
                 "#{slope_length.round(3)} long; lower the front height"
         end
 
+        # @return [Geometry::Point] the low end of the slope, at the top of the front
         def slope_low = Geometry::Point[0, front_height]
+        # @return [Geometry::Point] the high end of the slope, at the front of the top
         def slope_high = Geometry::Point[depth - top_depth, height]
+        # @return [Vector] the unit vector up the slope
         def direction = Vector[Math.cos(angle), Math.sin(angle)]
 
         # How far the tilted panel stops short of each corner, under a strip.
+        #
+        # @return [Float] at the top; 0 without a top strip
         def top_cut = top_strip? ? thickness / Math.tan(angle) : 0.0
+        # @return [Float] how far the tilted panel stops short of the front
+        #   corner; 0 without a front strip
         def front_cut = front_strip? ? thickness * Math.tan(angle) : 0.0
       end
     end

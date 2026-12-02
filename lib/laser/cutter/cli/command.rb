@@ -10,6 +10,10 @@ module Laser
         # Cells in a progress bar.
         BAR_WIDTH = 60
 
+        # Gives every command the -v, --verbose flag.
+        #
+        # @param subclass [Class] the new command
+        # @return [void]
         def self.inherited(subclass)
           super
           subclass.option :verbose, type: :boolean, default: false, aliases: ['-v'],
@@ -17,6 +21,8 @@ module Laser
         end
 
         # Boxes are as wide as help is.
+        #
+        # @return [Dry::CLI::UI::Console]
         def ui
           @ui ||= CLI.console(out: out, err: err)
         end
@@ -26,6 +32,7 @@ module Laser
         # @param label [String]
         # @param total [Integer]
         # @yieldparam bar [#advance]
+        # @return [Object] what the block returns
         def progress(label, total:, &)
           Dry::CLI::UI::Console
             .new(out: out, err: err, box_width: CLI.help_width, width: progress_width(label))
@@ -36,6 +43,9 @@ module Laser
 
         # dry-cli-ui sizes a bar as the terminal width less the label and the
         # counters around it, so the bar is capped by capping that width.
+        #
+        # @param label [String]
+        # @return [Integer] the width to give the console
         def progress_width(label)
           wanted = BAR_WIDTH + label.length + Dry::CLI::UI::Widgets::Progress::CHROME
           err.respond_to?(:tty?) && err.tty? ? [wanted, TTY::Screen.width].min : wanted

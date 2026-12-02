@@ -41,17 +41,26 @@ module Laser
         private
 
         # The corners of the inside outline, see Profile#vertices.
+        #
+        # @return [Array<Geometry::Point>]
         def corners = @profile.vertices
 
+        # @param from [Geometry::Point]
+        # @param to [Geometry::Point]
+        # @return [Array<Geometry::Point>] the run, notched with a hole in the middle
         def notched(from, to)
           @notcher.path(from, to, center_out: false)
         end
 
+        # @return [Array<Geometry::Point>] the bottom, front to back
         def bottom = notched(corners[0], corners[1])
 
+        # @return [Array<Geometry::Point>] the back, bottom to top
         def back = notched(corners[1], corners[2])
 
         # Along the top strip, then on under its end to the top of the wedge.
+        #
+        # @return [Array<Geometry::Point>] none without a top strip
         def top
           return [] unless @profile.top_strip?
 
@@ -59,12 +68,16 @@ module Laser
         end
 
         # Down the slope, over the span the tilted panel covers.
+        #
+        # @return [Array<Geometry::Point>]
         def slope
           span = @profile.tilted_span
           @lid == :plain ? [span.p2, span.p1] : notched(span.p2, span.p1)
         end
 
         # From the top of the wedge under the front strip, down that strip.
+        #
+        # @return [Array<Geometry::Point>] none without a front strip
         def front
           return [] unless @profile.front_strip?
 
