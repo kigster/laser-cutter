@@ -269,6 +269,84 @@ end
 
 `Laser::Cutter::Box::LIDS` lists the lids, for a select, and `Laser::Cutter::Sloped::Box::LIDS` those of a sloped box. `Configuration`, `Renderer::LayoutRenderer#render` and `PageManager#page_size_values`, which MakeABox.io called in 1.0.3, still work.
 
+### Drawing a PDF or an SVG
+
+`render` and `write` share one path. A slope picks the box, and the format picks the renderer. `SlopedBox` in the diagram is `Sloped::Box`.
+
+```mermaid
+---
+config:
+  layout: elk
+  look: neo
+  fontFamily: '''Open Sans Variable'', sans-serif'
+  theme: redux-color
+  htmlLabels: true
+  themeVariables:
+    fontFamily: '''Open Sans Variable'', sans-serif'
+---
+classDiagram
+  direction TB
+  class Cutter {
+    +render(options) String
+    +write(options) String
+  }
+  class Options
+  class Configuration
+  class Renderer {
+    +for(format, config)
+  }
+  class LayoutRenderer
+  class SvgRenderer
+  class BoxFactory {
+    +for(config)
+  }
+  class Box
+  class SlopedBox
+
+  Cutter --> Options
+  Options --> Configuration
+  Cutter --> Renderer
+  Configuration --> Renderer
+  Renderer ..> LayoutRenderer : pdf
+  Renderer ..> SvgRenderer : svg
+  LayoutRenderer --> BoxFactory
+  SvgRenderer --> BoxFactory
+  BoxFactory --> Box : no slope
+  BoxFactory --> SlopedBox : slope
+```
+
+```mermaid
+---
+config:
+  layout: elk
+  look: neo
+  fontFamily: '''Open Sans Variable'', sans-serif'
+  theme: redux-color
+  htmlLabels: true
+  themeVariables:
+    fontFamily: '''Open Sans Variable'', sans-serif'
+---
+stateDiagram-v2
+  [*] --> Options
+  Options --> Checked : validate
+  Checked --> Configuration
+  Configuration --> BoxKind
+  state BoxKind <<choice>>
+  BoxKind --> Straight : no slope
+  BoxKind --> Sloped : slope
+  Straight --> Notched : generate notches
+  Sloped --> Notched : generate notches
+  Notched --> Format
+  state Format <<choice>>
+  Format --> PDF : pdf
+  Format --> SVG : svg
+  PDF --> Document
+  SVG --> Document
+  Document --> [*] : render
+  Document --> Written : write
+  Written --> [*]
+```
+
 ## Feature Wish List
 
 - Create T-style joins, using various standard sizes of nuts and bolts (such as common #4-40 and M2 sizes)
@@ -312,13 +390,30 @@ laser-cutter generate -b 1x1.5x2/0.125/0.125 -O -o box.pdf
 
 ![LaserCutter Comparison](docs/images/comparison.jpg).
 
-## Contributing
+## Contributing to `laser-cutter`
 
-1. Fork it ( https://github.com/[my-github-username]/laser-cutter/fork )
-1. Create your feature branch (`git checkout -b my-new-feature`)
-1. Commit your changes (`git commit -am 'Add some feature'`)
-1. Create a new Pull Request
-1. Push to the branch (`git push origin my-new-feature`)
+The `justfile` runs the development commands. Ruby recipes load rbenv and then `bundle exec`, so they use the Ruby pinned in `.ruby-version`. `just` with no arguments opens a picker. `just --list` prints every recipe.
+
+| Command                | What it does                                                                                                     |
+| :--------------------- | :--------------------------------------------------------------------------------------------------------------- |
+| `just lint`            | Run RuboCop                                                                                                      |
+| `just format`          | Autocorrect Ruby, then format every Markdown file. Extra arguments go to RuboCop. `-A` allows unsafe corrections |
+| `just format-markdown` | Format every Markdown file                                                                                       |
+| `just test`            | Run RSpec. A path limits the run: `just test spec/laser/cutter/edge_spec.rb:42`                                  |
+| `just test-docs`       | Run RSpec with the documentation formatter                                                                       |
+| `just test-coverage`   | Run RSpec with coverage on, including a partial run                                                              |
+| `just ci`              | Lint, then run the coverage suite. `just check-all` is the same command                                          |
+| `just lefthook`        | Run the pre-commit hooks against every file                                                                      |
+| `just clean`           | Remove `.DS_Store` files, `tmp/`, and `coverage/`                                                                |
+| `just clobber`         | Remove generated files (`rake clobber`)                                                                          |
+| `just version`         | Print the gem version                                                                                            |
+| `just doc`             | Build the YARD documentation into `doc/`                                                                         |
+| `just build`           | Build the gem into `pkg/`                                                                                        |
+| `just changelog`       | Write `CHANGELOG.md` from the GitHub releases. Requires `CHANGELOG_GITHUB_TOKEN`                                 |
+| `just publish`         | Build the gem and push it to RubyGems. `just publish 123456` passes that two-factor code                         |
+| `just release`         | Point the version tag at the current commit, force-push tags, and create the GitHub release                      |
+
+The fork and pull request steps are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

@@ -29,13 +29,14 @@ end
 task build: :permissions
 
 YARD::Rake::YardocTask.new(:doc) do |t|
-  t.files = %w[lib/**/*.rb - README.md CONTRIBUTING.md LICENSE.txt]
+  t.files = %w[lib/**/*.rb - README.md CHANGELOG.md CONTRIBUTING.md LICENSE.txt]
   t.options = %w[--title laser-cutter --readme README.md --markup markdown --output-dir doc]
   # The README shows the images and the coverage badge under docs/, so the
   # site needs them at the same relative path.
   t.after = lambda do
     require "fileutils"
     FileUtils.mkdir_p("doc/docs")
+    # Ensure images exist relative to the index.html
     FileUtils.cp_r(%w[docs/images docs/badges], "doc/docs")
     system("open", "doc/index.html") if RUBY_PLATFORM.include?("darwin") && !ENV["CI"]
   end
